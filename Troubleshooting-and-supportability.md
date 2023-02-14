@@ -70,8 +70,76 @@ You can leverage the fact that `sqlcmd` is now open source and search `github.co
 
 - Having some knowledge of the `go` language is required to understand the source of the traces.
 
+## Open issues on Github
+
+Data to include in a new issue (with any private data obscured):
+
+- Verbose traces 
+- Full command line showing where sqlcmd binary is installed and all flags
+- Values of SQLCMD environment variables
+- Edition of SQL Server being queried
+- Host operating system version and CPU architecture
+- How sqlcmd was installed (package manager/github download/etc)
+
+### Go-mssqldb
+
+For issues specific to querying a SQL Server instance that appear to be TDS protocol or driver level, open an issue at https://github.com/microsoft/go-mssqldb/issues. 
+
+### Go-sqlcmd
+
+Non-TSQL specific issues should go to http://github.com/microsoft/go-sqlcmd/issues. 
+
 ## Debugging
 
 Applications built with `go` require a different set of debugging tools than those built with C++ or C#. Our recommendations are [VS Code](https://code.visualstudio.com/Download) with the Go extension provided by Google and [Goland](https://www.jetbrains.com/go/) by Jetbrains.
 
+Start by installing [Go 1.19+](https://go.dev/doc/install).
 
+Clone the go-mssqldb and go-sqlcmd repos locally.
+
+### Debug with VS Code
+
+Once VS Code is installed, get the [Go extension](https://marketplace.visualstudio.com/items?itemName=golang.go). 
+Open the `go-sqlcmd` clone in VS Code and edit `.vscode/launch.json` to add entries that can reproduce the problem.
+This sample enables 3 scenarios. 
+
+- attach to a running instance
+- run a query provided by the `-Q` flag
+- run a query using the named pipe protocol and importing the query text from a file
+
+```json
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Attach to Process",
+            "type": "go",
+            "request": "attach",
+            "mode": "local",
+            "processId": 0
+        },
+        {
+            "name" : "Run query and exit",
+            "type" : "go",
+            "request": "launch",
+            "mode" : "auto",
+            "program": "${workspaceFolder}/cmd/modern",
+            "args" : ["-Q", "EXIT(select net_transport from sys.dm_exec_connections)"],
+        },
+        {
+            "name" : "Run file query",
+            "type" : "go",
+            "request": "launch",
+            "mode" : "auto",
+            "program": "${workspaceFolder}/cmd/modern",
+            "args" : ["-S", "np:.", "-i", "${workspaceFolder}/cmd/sqlcmd/testdata/select100.sql"],
+        },
+    ]
+}
+```
+
+You can now pick the appropriate scenario to run from the `RUN AND DEBUG` tab in VS Code. You can set breakpoints on the code files etc.
+
+### Debug with Goland
+
+<TBD>
